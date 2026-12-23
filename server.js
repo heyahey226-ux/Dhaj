@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const PUBLIC_DIR = path.join(__dirname, "public");
-const ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
+const DEEPSEEK_API_URL = "https://api.deepseek.com/chat/completions";
 
 const contentTypes = {
   ".css": "text/css; charset=utf-8",
@@ -66,9 +66,9 @@ async function handleChat(request, response) {
     return;
   }
 
-  if (!process.env.ANTHROPIC_API_KEY) {
+  if (!process.env.DEEPSEEK_API_KEY) {
     sendJson(response, 503, {
-      error: "Server configuration is missing. Set ANTHROPIC_API_KEY to start the tutor.",
+      error: "Server configuration is missing. Set DEEPSEEK_API_KEY to start the tutor.",
     });
     return;
   }
@@ -83,36 +83,34 @@ async function handleChat(request, response) {
   ].join("\n");
 
   try {
-    const anthropicResponse = await fetch(ANTHROPIC_API_URL, {
+    const deepseekResponse = await fetch(DEEPSEEK_API_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-api-key": process.env.ANTHROPIC_API_KEY,
-        "anthropic-version": "2023-06-01",
+        Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
       },
       body: JSON.stringify({
-        model: process.env.ANTHROPIC_MODEL || "claude-sonnet-4-5",
+        model: process.env.DEEPSEEK_MODEL || "deepseek-chat",
         max_tokens: 1200,
-        system,
-        messages: payload.messages,
+        messages: [{ role: "system", content: system }, ...payload.messages],
       }),
     });
 
-    const data = await anthropicResponse.json();
-    if (!anthropicResponse.ok) {
-      const detail = data?.error?.message || "The tutor could not generate a response";
-      sendJson(response, anthropicResponse.status, { error: detail });
+    const data = await deepseekResponse.json();
+    if (!deepseekResponse.ok) {
+      sendJson(response, 502, { error: "DeepSeek could not generate a response" });
       return;
     }
 
-    const text = data.content
-      .filter((block) => block.type === "text")
-      .map((block) => block.text)
-      .join("\n");
+    const text = data.choices?.[0]?.message?.content;
+    if (typeof text !== "string" || text.length === 0) {
+      sendJson(response, 502, { error: "DeepSeek returned an empty response" });
+      return;
+    }
 
     sendJson(response, 200, { text });
   } catch (error) {
-    sendJson(response, 502, { error: "Could not reach the tutor service" });
+    sendJson(response, 502, { error: "Could not reach DeepSeek" });
   }
 }
 

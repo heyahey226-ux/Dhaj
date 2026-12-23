@@ -8,28 +8,31 @@ understanding.
 
 - Conversational tutoring with preserved chat context
 - Simple, mobile-friendly interface
-- Server-side API key handling
+- Server-side DeepSeek API key handling
 - Input and response validation
 - No runtime dependencies
 
 ## Requirements
 
 - Node.js 20 or newer
-- An Anthropic API key
+- A DeepSeek API key
 
 ## Run locally
 
 ```bash
 npm install
 cp .env.example .env
-# Add ANTHROPIC_API_KEY to .env
+# Add DEEPSEEK_API_KEY to .env
 npm start
 ```
 
 Open http://localhost:3000.
 
-On deployment platforms, set `ANTHROPIC_API_KEY` and optional
-`ANTHROPIC_MODEL` environment variables directly.
+On deployment platforms, set `DEEPSEEK_API_KEY` and optional `DEEPSEEK_MODEL`
+environment variables directly. The key is read only by the server, never
+included in frontend assets or API responses. Keep `.env` private and never
+commit it. If a key has been shared publicly or in a chat, revoke it and
+create a replacement before deploying.
 
 ## Test
 
