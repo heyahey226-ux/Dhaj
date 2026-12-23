@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Dhaj explains difficult topics step by step." />
+    <title>Dhaj AI Tutor</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header>
+        <div>
+          <p class="eyebrow">Personal tutor</p>
+          <h1>Dhaj</h1>
+        </div>
+        <button id="clear-button" type="button">New conversation</button>
+      </header>
+
+      <section id="messages" class="messages" aria-live="polite">
+        <article class="message assistant">
+          <strong>Dhaj</strong>
+          <p>What would you like to learn? Tell me the topic and how familiar you are with it.</p>
+        </article>
+      </section>
+
+      <form id="chat-form">
+        <label for="chat-input" class="sr-only">Ask Dhaj a question</label>
+        <textarea
+          id="chat-input"
+          name="message"
+          rows="3"
+          maxlength="12000"
+          placeholder="Explain photosynthesis for a 10-year-old..."
+          required
+        ></textarea>
+        <button id="send-button" type="submit">Ask tutor</button>
+      </form>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
