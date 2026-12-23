@@ -3,41 +3,124 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Dhaj explains difficult topics step by step." />
-    <title>Dhaj AI Tutor</title>
+    <meta name="theme-color" content="#f5f7fb" />
+    <meta
+      name="description"
+      content="Turn study notes into editable flashcards, then review them offline."
+    />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/styles.css" />
+    <title>Dhaj Offline Flashcards</title>
   </head>
   <body>
     <main class="app-shell">
-      <header>
-        <div>
-          <p class="eyebrow">Personal tutor</p>
-          <h1>Dhaj</h1>
-        </div>
-        <button id="clear-button" type="button">New conversation</button>
+      <header class="site-header">
+        <a class="brand" href="/" aria-label="Dhaj home">
+          <span class="brand-mark" aria-hidden="true">D</span>
+          <span>
+            <strong>Dhaj</strong>
+            <small>Offline flashcards</small>
+          </span>
+        </a>
+        <span id="connection-status" class="status-pill">Ready offline</span>
       </header>
 
-      <section id="messages" class="messages" aria-live="polite">
-        <article class="message assistant">
-          <strong>Dhaj</strong>
-          <p>What would you like to learn? Tell me the topic and how familiar you are with it.</p>
-        </article>
+      <section class="intro">
+        <p class="eyebrow">Study anywhere</p>
+        <h1>Make your notes stick.</h1>
+        <p>Turn notes into flashcards on this device. No account, AI, or internet needed.</p>
       </section>
 
-      <form id="chat-form">
-        <label for="chat-input" class="sr-only">Ask Dhaj a question</label>
+      <nav class="tabs" aria-label="Flashcard views">
+        <button class="tab active" id="create-tab" type="button" aria-selected="true">
+          Make cards
+        </button>
+        <button class="tab" id="study-tab" type="button" aria-selected="false">
+          Study <span id="study-count" class="tab-count">0</span>
+        </button>
+      </nav>
+
+      <section id="create-panel" class="panel">
+        <div class="section-heading">
+          <div>
+            <h2>Your study deck</h2>
+            <p>Paste notes below. Review and edit every card before studying.</p>
+          </div>
+          <label class="deck-name-label" for="deck-name">Deck name</label>
+          <input id="deck-name" class="deck-name" maxlength="60" value="My study deck" />
+        </div>
+
+        <label class="sr-only" for="notes-input">Paste your study notes</label>
         <textarea
-          id="chat-input"
-          name="message"
-          rows="3"
-          maxlength="12000"
-          placeholder="Explain photosynthesis for a 10-year-old..."
-          required
+          id="notes-input"
+          class="notes-input"
+          maxlength="30000"
+          placeholder="Photosynthesis is the process plants use to turn sunlight into chemical energy.
+
+Mitosis: cell division that creates two genetically identical daughter cells.
+
+The heart pumps blood through the body."
         ></textarea>
-        <button id="send-button" type="submit">Ask tutor</button>
-      </form>
+        <div class="input-footer">
+          <p>Definitions become question-and-answer cards; other sentences become fill-in-the-blank cards.</p>
+          <button id="generate-button" class="button primary" type="button">Make flashcards</button>
+        </div>
+
+        <div id="message" class="message" role="status" aria-live="polite"></div>
+
+        <section class="deck-section" aria-labelledby="cards-heading">
+          <div class="deck-toolbar">
+            <div>
+              <h2 id="cards-heading">Cards <span id="cards-count" class="muted-count">0</span></h2>
+              <p>Cards are saved only in this browser on this device.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button id="export-button" class="button secondary" type="button">Export</button>
+              <label class="button secondary import-button" for="import-file">Import</label>
+              <input id="import-file" class="sr-only" type="file" accept="application/json,.json" />
+            </div>
+          </div>
+          <div id="cards-list" class="cards-list"></div>
+          <button id="clear-button" class="text-button" type="button">Clear this deck</button>
+        </section>
+      </section>
+
+      <section id="study-panel" class="panel study-panel" hidden>
+        <div class="study-heading">
+          <div>
+            <p class="eyebrow">Review mode</p>
+            <h2 id="study-deck-name">My study deck</h2>
+          </div>
+          <button id="shuffle-button" class="button secondary" type="button">Shuffle</button>
+        </div>
+        <div id="study-empty" class="empty-state">
+          <div class="empty-icon" aria-hidden="true">↗</div>
+          <h3>No cards yet</h3>
+          <p>Paste notes in Make cards to create your first deck.</p>
+          <button id="empty-create-button" class="button primary" type="button">Make cards</button>
+        </div>
+        <div id="study-content" hidden>
+          <p id="card-progress" class="card-progress"></p>
+          <button id="flashcard" class="flashcard" type="button" aria-label="Reveal answer">
+            <span id="card-side" class="card-side">QUESTION</span>
+            <span id="card-text" class="card-text"></span>
+            <span id="flip-hint" class="flip-hint">Tap to reveal answer</span>
+          </button>
+          <div class="study-controls">
+            <button id="previous-button" class="button secondary" type="button">Previous</button>
+            <button id="next-button" class="button primary" type="button">Next card</button>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span>Private by design</span>
+        <span>Notes stay on this device</span>
+      </footer>
     </main>
 
+    <script src="/flashcards.js"></script>
     <script src="/app.js"></script>
   </body>
 </html>
