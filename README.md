@@ -34,6 +34,19 @@ included in frontend assets or API responses. Keep `.env` private and never
 commit it. If a key has been shared publicly or in a chat, revoke it and
 create a replacement before deploying.
 
+## Deploy from a phone with Render
+
+1. Revoke any API key shared in chat and create a replacement in your DeepSeek account.
+2. Sign in to [Render](https://render.com) with GitHub.
+3. Choose **New** → **Blueprint**, select `heyahey226-ux/Dhaj`, and deploy the blueprint.
+4. When Render asks for `DEEPSEEK_API_KEY`, paste the replacement key into that private environment-variable field. Do not add it to GitHub.
+5. Open the Render URL when deployment finishes.
+
+The `render.yaml` blueprint configures the service. Render keeps the API key
+as a private server environment variable; it is not stored in this repository
+or sent to the browser. The free service may take a little time to wake up
+after inactivity.
+
 ## Test
 
 ```bash
