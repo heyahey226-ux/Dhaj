@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { createServer, validateMessages } = require("../server");
+const chatHandler = require("../api/chat");
 
 test("accepts a valid tutor conversation", () => {
   assert.doesNotThrow(() =>
@@ -77,5 +78,49 @@ test("chat uses DeepSeek server-side and returns only the tutor response", async
     else process.env.DEEPSEEK_API_KEY = previousKey;
     if (previousModel === undefined) delete process.env.DEEPSEEK_MODEL;
     else process.env.DEEPSEEK_MODEL = previousModel;
+  }
+});
+
+test("Vercel API handler accepts parsed request bodies without returning the key", async () => {
+  const previousKey = process.env.DEEPSEEK_API_KEY;
+  const previousFetch = global.fetch;
+  process.env.DEEPSEEK_API_KEY = "local-test-key";
+  global.fetch = async () =>
+    new Response(
+      JSON.stringify({
+        choices: [{ message: { content: "A fraction is part of a whole." } }],
+      }),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    );
+
+  const response = {
+    headers: {},
+    writeHead(status, headers) {
+      this.status = status;
+      this.headers = headers;
+    },
+    end(body) {
+      this.body = body;
+    },
+  };
+
+  try {
+    await chatHandler(
+      {
+        method: "POST",
+        body: { messages: [{ role: "user", content: "What is a fraction?" }] },
+      },
+      response,
+    );
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(JSON.parse(response.body), {
+      text: "A fraction is part of a whole.",
+    });
+    assert.doesNotMatch(response.body, /local-test-key/);
+  } finally {
+    global.fetch = previousFetch;
+    if (previousKey === undefined) delete process.env.DEEPSEEK_API_KEY;
+    else process.env.DEEPSEEK_API_KEY = previousKey;
   }
 });

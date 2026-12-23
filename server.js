@@ -18,6 +18,18 @@ function sendJson(response, status, value) {
 }
 
 function readJson(request) {
+  if (request.body !== undefined) {
+    try {
+      return Promise.resolve(
+        typeof request.body === "string"
+          ? JSON.parse(request.body)
+          : request.body,
+      );
+    } catch {
+      return Promise.reject(new Error("Invalid JSON"));
+    }
+  }
+
   return new Promise((resolve, reject) => {
     let body = "";
 
@@ -160,4 +172,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createServer, validateMessages };
+module.exports = { createServer, handleChat, validateMessages };
